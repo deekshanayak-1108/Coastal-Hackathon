@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Interview Prep Demo</title>
+  <style>
+    :root{
+      --bg:#0f172a;
+      --card:#111827;
+      --card2:#1f2937;
+      --text:#e5e7eb;
+      --muted:#94a3b8;
+      --accent:#38bdf8;
+      --accent2:#22c55e;
+      --danger:#ef4444;
+      --border:#334155;
+      --shadow:0 10px 30px rgba(0,0,0,.25);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Arial, Helvetica, sans-serif;
+      background:linear-gradient(180deg,#020617,#0f172a 40%,#111827);
+      color:var(--text);
+    }
+    .container{max-width:1200px;margin:0 auto;padding:24px}
+    .hero{
+      display:grid;
+      grid-template-columns:1.2fr .8fr;
+      gap:20px;
+      align-items:stretch;
+      margin-bottom:20px;
+    }
+    .panel,.card{
+      background:rgba(17,24,39,.9);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+    }
+    .panel{padding:24px}
+    h1,h2,h3{margin:0 0 12px}
+    p{color:var(--muted);line-height:1.6}
+    .badge{
+      display:inline-block;
+      padding:6px 12px;
+      border-radius:999px;
+      background:rgba(56,189,248,.12);
+      color:var(--accent);
+      border:1px solid rgba(56,189,248,.25);
+      font-size:13px;
+      margin-bottom:12px;
+    }
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(12,1fr);
+      gap:20px;
+    }
+    .col-8{grid-column:span 8}
+    .col-4{grid-column:span 4}
+    .col-6{grid-column:span 6}
+    .col-12{grid-column:span 12}
+    .card{padding:18px}
+    label{display:block;font-size:14px;margin:0 0 8px;color:#cbd5e1}
+    select,textarea,input{
+      width:100%;
+      background:#0b1220;
+      color:var(--text);
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:12px 14px;
+      outline:none;
+      resize:none;
+    }
+    textarea{min-height:180px}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+    button{
+      border:none;
+      cursor:pointer;
+      padding:12px 16px;
+      border-radius:12px;
+      font-weight:700;
+    }
+    .primary{background:var(--accent);color:#00111f}
+    .success{background:var(--accent2);color:#04130a}
+    .darkbtn{background:#334155;color:#fff}
+    .danger{background:var(--danger);color:#fff}
+    .statbox{
+      display:grid;
+      grid-template-columns:repeat(2,1fr);
+      gap:12px;
+    }
+    .stat{
+      background:var(--card2);
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:14px;
+    }
+    .stat .num{font-size:28px;font-weight:800;color:#fff}
+    .stat .lbl{font-size:13px;color:var(--muted)}
+    .question{
+      font-size:20px;
+      font-weight:700;
+      color:#fff;
+      margin-bottom:12px;
+    }
+    .feedback{
+      margin-top:12px;
+      padding:14px;
+      border-radius:12px;
+      background:#0b1220;
+      border:1px solid var(--border);
+      color:#dbeafe;
+      min-height:100px;
+      white-space:pre-line;
+    }
+    .progress{
+      height:10px;
+      background:#0b1220;
+      border-radius:999px;
+      overflow:hidden;
+      border:1px solid var(--border);
+      margin-top:10px;
+    }
+    .bar{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+    ul{margin:10px 0 0 18px;color:var(--muted)}
+    .small{font-size:13px;color:var(--muted)}
+    .video-list{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+      gap:12px;
+    }
+    .video{
+      background:#0b1220;
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:14px;
+    }
+    .video strong{display:block;margin-bottom:6px}
+    @media (max-width: 900px){
+      .hero,.grid,.row,.col-8,.col-4,.col-6{grid-template-columns:1fr;grid-column:span 12}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="hero">
+      <div class="panel">
+        <div class="badge">AI Interview Prep Demo</div>
+        <h1>All-in-One Interview Practice Website</h1>
+        <p>
+          Practice company-specific interview questions, type your answers, record your voice, and get instant demo feedback on structure, confidence, and communication.
+        </p>
+        <div class="btns">
+          <button class="primary" onclick="generateQuestion()">Generate Question</button>
+          <button class="success" onclick="startRecording()">Start Voice Recording</button>
+          <button class="darkbtn" onclick="stopRecording()">Stop Recording</button>
+          <button class="danger" onclick="resetSession()">Reset</button>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Session Summary</h3>
+        <div class="statbox">
+          <div class="stat"><div class="num" id="score">0</div><div class="lbl">Demo Score</div></div>
+          <div class="stat"><div class="num" id="count">0</div><div class="lbl">Questions Practiced</div></div>
+          <div class="stat"><div class="num" id="wordCount">0</div><div class="lbl">Words in Answer</div></div>
+          <div class="stat"><div class="num" id="voiceState">Off</div><div class="lbl">Voice</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card col-4">
+        <h3>Interview Setup</h3>
+        <label>Company</label>
+        <select id="company">
+          <option>Google</option>
+          <option>Amazon</option>
+          <option>Microsoft</option>
+          <option>Infosys</option>
+          <option>TCS</option>
+          <option>Startup</option>
+        </select>
+
+        <label style="margin-top:12px;">Role</label>
+        <select id="role">
+          <option>Software Developer</option>
+          <option>Frontend Developer</option>
+          <option>AI/ML Engineer</option>
+          <option>Data Analyst</option>
+          <option>HR Round</option>
+        </select>
+
+        <label style="margin-top:12px;">Interview Mode</label>
+        <select id="mode">
+          <option>Behavioral</option>
+          <option>Technical</option>
+          <option>Mixed</option>
+        </select>
+
+        <div style="margin-top:14px">
+          <label>Progress</label>
+          <div class="progress"><div class="bar" id="bar"></div></div>
+          <div class="small" id="progressText">0% complete</div>
+        </div>
+
+        <div style="margin-top:14px">
+          <h3>Targeted Tips</h3>
+          <ul id="tips">
+            <li>Speak clearly.</li>
+            <li>Keep answers structured.</li>
+            <li>Maintain posture and confidence.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card col-8">
+        <h3>Practice Area</h3>
+        <div class="question" id="question">Click "Generate Question" to begin.</div>
+        <label>Your Answer</label>
+        <textarea id="answer" placeholder="Type your answer here..."></textarea>
+
+        <div class="btns">
+          <button class="primary" onclick="evaluateAnswer()">Evaluate Answer</button>
+          <button class="darkbtn" onclick="nextQuestion()">Next Question</button>
+          <button class="success" onclick="saveAnswer()">Save Answer</button>
+        </div>
+
+        <div class="feedback" id="feedback">Feedback will appear here.</div>
+      </div>
+
+      <div class="card col-6">
+        <h3>Voice Demo</h3>
+        <p class="small">This demo uses browser speech recognition if supported. It is only a simple prototype.</p>
+        <div class="feedback" id="voiceOutput">No voice data yet.</div>
+      </div>
+
+      <div class="card col-6">
+        <h3>Learning Videos</h3>
+        <div class="video-list">
+          <div class="video"><strong>Public Speaking</strong><span class="small">Watch leaders and speakers.</span></div>
+          <div class="video"><strong>Body Language</strong><span class="small">Improve posture and gestures.</span></div>
+          <div class="video"><strong>Interview Answers</strong><span class="small">Learn STAR and structured responses.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const questions = {
+      Behavioral: [
+        "Tell me about yourself.",
+        "Describe a challenge you solved in a team.",
+        "Why do you want to work for this company?"
+      ],
+      Technical: [
+        "Explain a project you built and the problem it solved.",
+        "What is the difference between let, var, and const?",
+        "How would you optimize a slow web page?"
+      ],
+      Mixed: [
+        "Tell me about a project and the technologies you used.",
+        "How do you handle pressure in interviews?",
+        "What skills make you a strong candidate for this role?"
+      ]
+    };
+
+    const tipsMap = {
+      Google: ["Be concise and clear.", "Show problem-solving ability.", "Use structured answers."],
+      Amazon: ["Show ownership.", "Use STAR method.", "Focus on impact."],
+      Microsoft: ["Explain logic carefully.", "Show collaboration.", "Be strong in fundamentals."],
+      Infosys: ["Be confident.", "Keep answers simple.", "Highlight adaptability."],
+      TCS: ["Show communication skills.", "Be professional.", "Mention teamwork."],
+      Startup: ["Show flexibility.", "Talk about learning speed.", "Mention initiative."]
+    };
+
+    let currentSet = "Behavioral";
+    let currentIndex = 0;
+    let attempted = 0;
+    let recording = false;
+    let recognition = null;
+    let savedAnswers = [];
+
+    function updateTips() {
+      const company = document.getElementById("company").value;
+      const tips = tipsMap[company] || tipsMap["Startup"];
+      document.getElementById("tips").innerHTML = tips.map(t => `<li>${t}</li>`).join("");
+    }
+
+    function generateQuestion() {
+      currentSet = document.getElementById("mode").value;
+      const qs = questions[currentSet];
+      currentIndex = Math.floor(Math.random() * qs.length);
+      document.getElementById("question").textContent = qs[currentIndex];
+      updateTips();
+    }
+
+    function nextQuestion() {
+      currentSet = document.getElementById("mode").value;
+      currentIndex = (currentIndex + 1) % questions[currentSet].length;
+      document.getElementById("question").textContent = questions[currentSet][currentIndex];
+      document.getElementById("answer").value = "";
+      document.getElementById("feedback").textContent = "Feedback will appear here.";
+      document.getElementById("wordCount").textContent = "0";
+    }
+
+    function evaluateAnswer() {
+      const ans = document.getElementById("answer").value.trim().toLowerCase();
+      const words = ans ? ans.split(/\s+/).length : 0;
+      document.getElementById("wordCount").textContent = words;
+
+      let score = 0;
+      const positive = ["project","team","impact","result","improved","built","developed","structured","solution","organized","communication","leadership","star"];
+      positive.forEach(k => { if (ans.includes(k)) score += 10; });
+
+      if (words > 40) score += 20;
+      if (words > 80) score += 10;
+      if (ans.includes("because")) score += 10;
+      if (ans.includes("example")) score += 10;
+
+      attempted++;
+      const percent = Math.min(attempted * 20, 100);
+      document.getElementById("count").textContent = attempted;
+      document.getElementById("bar").style.width = percent + "%";
+      document.getElementById("progressText").textContent = percent + "% complete";
+
+      score = Math.min(score, 100);
+      document.getElementById("score").textContent = score;
+
+      let feedback = "";
+      if (score >= 70) feedback += "Strong answer structure.\n";
+      else if (score >= 40) feedback += "Good start, but add more structure and impact.\n";
+      else feedback += "Answer is too short or vague. Add examples, result, and clarity.\n";
+
+      if (words < 30) feedback += "Tip: give a longer answer.\n";
+      if (!ans.includes("result") && !ans.includes("impact")) feedback += "Tip: mention outcome or impact.\n";
+      if (!ans.includes("team") && !ans.includes("project")) feedback += "Tip: include context or project detail.\n";
+
+      document.getElementById("feedback").textContent = feedback;
+    }
+
+    function saveAnswer() {
+      const question = document.getElementById("question").textContent;
+      const answer = document.getElementById("answer").value;
+      savedAnswers.push({ question, answer, time: new Date().toLocaleString() });
+      alert("Answer saved in demo memory.");
+    }
+
+    function resetSession() {
+      currentIndex = 0;
+      attempted = 0;
+      recording = false;
+      savedAnswers = [];
+      document.getElementById("score").textContent = "0";
+      document.getElementById("count").textContent = "0";
+      document.getElementById("wordCount").textContent = "0";
+      document.getElementById("bar").style.width = "0%";
+      document.getElementById("progressText").textContent = "0% complete";
+      document.getElementById("feedback").textContent = "Feedback will appear here.";
+      document.getElementById("voiceOutput").textContent = "No voice data yet.";
+      document.getElementById("answer").value = "";
+      document.getElementById("voiceState").textContent = "Off";
+      document.getElementById("question").textContent = "Click \"Generate Question\" to begin.";
+    }
+
+    function startRecording() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        document.getElementById("voiceOutput").textContent = "Speech recognition is not supported in this browser.";
+        return;
+      }
+      recognition = new SpeechRecognition();
+      recognition.lang = "en-US";
+      recognition.interimResults = true;
+      recognition.continuous = true;
+
+      let transcript = "";
+      recognition.onresult = (event) => {
+        transcript = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          transcript += event.results[i][0].transcript;
+        }
+        document.getElementById("voiceOutput").textContent = "Live transcript:\n" + transcript;
+        document.getElementById("answer").value = transcript;
+      };
+
+      recognition.onend = () => {
+        recording = false;
+        document.getElementById("voiceState").textContent = "Off";
+      };
+
+      recognition.start();
+      recording = true;
+      document.getElementById("voiceState").textContent = "On";
+      document.getElementById("voiceOutput").textContent = "Recording started...";
+    }
+
+    function stopRecording() {
+      if (recognition && recording) recognition.stop();
+      recording = false;
+      document.getElementById("voiceState").textContent = "Off";
+      document.getElementById("voiceOutput").textContent = "Recording stopped.";
+    }
+
+    document.getElementById("company").addEventListener("change", updateTips);
+    document.getElementById("mode").addEventListener("change", generateQuestion);
+    updateTips();
+    generateQuestion();
+  </script>
+</body>
+</html>
